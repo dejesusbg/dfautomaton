@@ -1,130 +1,87 @@
-# DFAutomaton
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/wordmark-dark.svg">
+    <img src="design/wordmark.svg" width="420" alt="dfautomaton">
+  </picture>
+</h1>
 
-## Overview
+<p align="center"><b>Teach a tiny machine to say yes or no to a text.</b><br>A finite automaton, in Java.</p>
 
-A simple Java implementation of a Deterministic Finite Automaton (DFA). This project provides a basic framework to define and run DFAs to recognize specific string patterns based on a given alphabet and a set of state transitions.
+<p align="center">
+  <img src="romanNumber.png" width="560" alt="The table of the machine that reads Roman numerals. Each row is a state, and each column is a letter.">
+</p>
 
-The repository includes examples for validating Roman numerals and numeric constants.
 
-## Core Components
+A finite automaton reads a text one letter at a time. Each letter moves it to another state. If it ends in a good one, it says yes.
 
-*   **`automaton.DFAutomaton`**: The main class that simulates the DFA. It validates input strings against the defined states and transitions.
-*   **`automaton.State`**: Represents a single state within the automaton, containing its transitions and whether it is a final (accepting) state.
+You give it a table, and it does the reading.
 
-## Getting Started
+## What the examples can tell
 
-### 1. Define Your Alphabet and States
+**If it's a Roman numeral:**
 
-An automaton is defined by an alphabet and an array of states.
+| Text | Answer |
+|---|---|
+| `XVI` | Yes |
+| `MMXXVI` | Yes |
+| `IIII` | No |
+| `VX` | No |
 
-*   **Alphabet**: A `String[]`. Each string in the array groups characters that trigger the same transition. For example, `{"0123456789", ".", "E"}`. The index of each string corresponds to a transition path.
-*   **States**: A `State[]`. Each `State` object is initialized with:
-    *   An `int[]` for transitions. The index of this array corresponds to the index of the symbol in the alphabet. The value at that index is the index of the next state in the `states` array. Use `-1` for invalid transitions (trap state).
-    *   A `boolean` indicating if the state is an accepting (valid) final state.
+**If it's a number:**
 
-### 2. Create a `DFAutomaton` Instance
+| Text | Answer |
+|---|---|
+| `-3.14` | Yes |
+| `1.5E-2` | Yes |
+| `1..2` | No |
+| `.E2` | No |
 
-Instantiate the `DFAutomaton` class with your alphabet and states array.
+## Get it
 
-```java
-DFAutomaton myAutomaton = new DFAutomaton(myAlphabet, myStates);
+You need [Java](https://adoptium.net). Then:
+
+```sh
+git clone https://github.com/dejesusbg/dfautomaton.git && cd dfautomaton/src
+javac automaton/*.java test/*.java
+java test.DFA
 ```
 
-### 3. Test a String
+It tries `XVI`, which is a Roman numeral, and `.E2`, which isn't a number:
 
-Use the `isAccepted(String entry)` method to check if a string is recognized by the automaton. It returns `true` if the string ends in a valid state and `false` otherwise.
-
-```java
-boolean result = myAutomaton.isAccepted("your-test-string");
-```
-
-## Examples
-
-The `src/test/DFA.java` file contains complete, runnable examples.
-
-### Example 1: Roman Numeral Validator
-
-This DFA validates a simplified set of Roman numerals.
-
-![Transition table](./romanNumber.png)
-
-```java
-// Define the alphabet for Roman numerals
-String[] romanAlphabet = {"I", "V", "X", "L", "C", "D", "M"};
-
-// Define the state transition table
-State[] romanStates = {
-    new State(new int[]{1, 2, 3, 4, 5, 6, 7}, false),
-    new State(new int[]{8, 9, 9, -1, -1, -1, -1}, true),
-    new State(new int[]{1, -1, -1, -1, -1, -1, -1}, true),
-    new State(new int[]{1, 2, 10, 11, 11, -1, -1}, true),
-    new State(new int[]{1, 2, 3, -1, -1, -1, -1}, true),
-    new State(new int[]{1, 2, 3, 4, 12, 13, 13}, true),
-    new State(new int[]{1, 2, 3, 4, 5, -1, -1}, true),
-    new State(new int[]{1, 2, 3, 4, 5, 6, 14}, true),
-    new State(new int[]{9, -1, -1, -1, -1, -1, -1}, true),
-    new State(new int[]{-1, -1, -1, -1, -1, -1, -1}, true),
-    new State(new int[]{1, 2, 11, -1, -1, -1, -1}, true),
-    new State(new int[]{1, 2, -1, -1, -1, -1, -1}, true),
-    new State(new int[]{1, 2, 3, 4, 13, -1, -1}, true),
-    new State(new int[]{1, 2, 3, 4, -1, -1, -1}, true),
-    new State(new int[]{1, 2, 3, 4, 5, 6, 15}, true),
-    new State(new int[]{1, 2, 3, 4, 5, 6, -1}, false)
-};
-
-// Create and test the automaton
-DFAutomaton roman = new DFAutomaton(romanAlphabet, romanStates);
-System.out.println("Is 'XVI' a valid roman number?: " + roman.isAccepted("XVI")); // true
-System.out.println("Is 'IIII' a valid roman number?: " + roman.isAccepted("IIII")); // false
-```
-
-### Example 2: Numeric Constant Validator
-
-This DFA validates numeric constants, including integers, decimals, and scientific notation (e.g., `1.5E-2`).
-
-```java
-// Define the alphabet for numeric constants
-String[] numAlphabet = {"1234567890", ".", "E", "+-"};
-
-// Define the state transition table
-State[] numStates = {
-    new State(new int[]{2, 7, -1, 1}, false),
-    new State(new int[]{2, 7, -1, -1}, false),
-    new State(new int[]{2, 3, 4, -1}, true),
-    new State(new int[]{3, -1, 4, -1}, true),
-    new State(new int[]{6, -1, -1, 5}, false),
-    new State(new int[]{6, -1, -1, -1}, false),
-    new State(new int[]{6, -1, -1, -1}, true),
-    new State(new int[]{3, -1, -1, -1}, false)
-};
-
-// Create and test the automaton
-DFAutomaton numeric = new DFAutomaton(numAlphabet, numStates);
-System.out.println("Is '.E2' a valid numeric constant?: " + numeric.isAccepted(".E2")); // true
-System.out.println("Is '1.5E-2' a valid numeric constant?: " + numeric.isAccepted("1.5E-2")); // true
-System.out.println("Is '1.E' a valid numeric constant?: " + numeric.isAccepted("1.E")); // false
-```
-
-### How to Run
-
-The project is a standard Java project (originally configured for NetBeans). You can compile the source files and run the `test.DFA` class from the command line.
-
-1.  Navigate to the `src` directory:
-    ```sh
-    cd src
-    ```
-
-2.  Compile the Java files:
-    ```sh
-    javac automaton/*.java test/*.java
-    ```
-
-3.  Run the main test class:
-    ```sh
-    java test.DFA
-    ```
-
-You should see the following output:
 ```
 Is a valid roman number?: true
-Is a valid numeric constant?: true
+Is a valid numeric constant?: false
+```
+
+## How to make your own
+
+This one says yes to texts with an even number of `a`:
+
+```java
+String[] alphabet = {"a", "b"};
+
+State[] states = {
+    new State(new int[]{1, 0}, true),   // even so far
+    new State(new int[]{0, 1}, false),  // odd so far
+};
+
+DFAutomaton even = new DFAutomaton(alphabet, states);
+even.isAccepted("abba");  // true
+even.isAccepted("ab");    // false
+```
+
+1. **Write the alphabet.** Letters that do the same can go together, like `"0123456789"`.
+2. **Write one `State` for each situation.** Its numbers say which state comes next for each letter. Use `-1` for "this can't happen".
+3. **Say `true`** if the text can end there. It always starts in the first state.
+
+## Questions
+
+**Does it know every Roman numeral?** Almost. From 1 to 3,999 it only misses `MMM`. It's also a bit too kind: it accepts a few that aren't real, like `VIV`.
+
+**Why not use a regular expression?** You should, in a real project. This is for seeing what happens inside one.
+
+**Why do I get a `NullPointerException`?** One of your states has too many numbers, or too few. Each state needs exactly one for each part of the alphabet.
+
+## Want to help?
+
+You can [see the two examples step by step](docs/details.md), or [open an issue](https://github.com/dejesusbg/dfautomaton/issues) if you find a mistake.
