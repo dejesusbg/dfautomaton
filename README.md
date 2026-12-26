@@ -85,3 +85,5 @@ even.isAccepted("ab");    // false
 ## Want to help?
 
 You can [see the two examples step by step](docs/details.md), or [open an issue](https://github.com/dejesusbg/dfautomaton/issues) if you find a mistake.
+
+[MIT license](LICENSE)
